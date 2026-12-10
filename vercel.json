@@ -1,5 +1,4 @@
 {
-  "buildCommand": null,
-  "outputDirectory": ".",
-  "installCommand": "echo 'No dependencies needed for static HTML'"
+  "framework": null,
+  "outputDirectory": "."
 }
