@@ -1,4 +1,17 @@
 {
   "framework": null,
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "check24.maxim.bayern"
+        }
+      ],
+      "destination": "https://builder.aws.com/content/30BoKLIiPfcZWpCO2Olciy1VlBr/how-step-functions-orchestration-won-me-a-7200euro-check24-scholarship",
+      "permanent": false
+    }
+  ]
 }
