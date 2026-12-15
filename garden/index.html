@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Digital garden · Maxim Akishin</title>
+    <meta name="description" content="My notes on things I read. They grow over time."/>
+    <link rel="canonical" href="https://www.maxim.bayern/garden"/>
+    <link rel="icon" type="image/png" href="/favicon.png"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="https://www.maxim.bayern/garden"/>
+    <meta property="og:title" content="Digital garden · Maxim Akishin"/>
+    <meta property="og:description" content="My notes on things I read. They grow over time."/>
+    <meta property="og:image" content="https://www.maxim.bayern/og.png"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <style>
+        html {
+            background: #fdfcf8;
+            font-size: clamp(1rem, 0.81rem + 0.33vw, 1.375rem);   /* grows on big screens, 16 px below 900 px */
+        }
+        body {
+            max-width: 40rem;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        a {
+            color: inherit;
+            text-underline-offset: 2px;
+        }
+        .meta {
+            color: #666;
+        }
+        li {
+            margin-bottom: 0.4em;
+        }
+        code {
+            white-space: nowrap;
+        }
+        .painting {
+            width: min(72rem, calc(100vw - 1rem));
+            margin: 1.5rem 0 0.5rem 50%;
+            transform: translateX(-50%);
+        }
+        .painting .frame {
+            aspect-ratio: 3 / 1;
+        }
+        @media (max-width: 40rem) {
+            .painting .frame {
+                aspect-ratio: 1000 / 606;
+            }
+        }
+        .painting img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .painting figcaption {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #888;
+            padding: 0 1.5%;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="/">← Maxim Akishin</a></p>
+
+    <figure class="painting" id="painting">
+        <div class="frame"><noscript>
+            <picture>
+                <source media="(max-width: 40rem)" type="image/avif" srcset="/garden/painting-monet-m1000.avif" width="1000" height="606">
+                <source media="(max-width: 40rem)" type="image/webp" srcset="/garden/painting-monet-m1000.webp" width="1000" height="606">
+                <source type="image/avif" srcset="/garden/painting-monet-1200.avif 1200w, /garden/painting-monet-2400.avif 2400w" sizes="min(calc(72 * clamp(16px, 12.96px + 0.33vw, 22px)), 100vw)">
+                <source type="image/webp" srcset="/garden/painting-monet-1200.webp 1200w, /garden/painting-monet-2400.webp 2400w" sizes="min(calc(72 * clamp(16px, 12.96px + 0.33vw, 22px)), 100vw)">
+                <img src="/garden/painting-monet-1200.jpg" width="2400" height="800" alt="A Bavarian lake in spring in the style of Claude Monet: snowy Alps, a village with an onion-dome church, a blossoming branch and a flowering meadow.">
+            </picture>
+        </noscript></div>
+        <figcaption>Painted with code, after Claude Monet.</figcaption>
+    </figure>
+    <script src="/garden/painting.js"></script>
+
+    <h1>Digital garden</h1>
+
+    <p>My notes on things I read. They grow over time.</p>
+
+    <p class="meta">Seedling: new and rough · Budding: growing · Evergreen: mature</p>
+
+    <p>
+        <strong><a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></strong><br>
+        Lilian Weng · 2024 · Seedling<br>
+        Label quality is a design problem. Choose and model your raters, treat disagreement as signal, then let training dynamics point at the bad labels.
+    </p>
+
+    <h2>Seeds</h2>
+
+    <p class="meta">Things I want to read but have not yet. When I read one, it gets a note above.</p>
+
+    <ul>
+        <li><a href="https://huggingface.co/blog/train-to-paint-with-code">Training a coding model to paint watercolours with TRL and OpenEnv</a><br>
+            <span class="meta">Sergio Paniego, 2026</span></li>
+        <li><a href="https://arxiv.org/abs/2112.07475">Two Contrasting Data Annotation Paradigms for Subjective NLP Tasks</a><br>
+            <span class="meta">Röttger et al., 2022 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
+        <li><a href="https://arxiv.org/abs/2001.10528">Identifying Mislabeled Data using the Area Under the Margin Ranking</a><br>
+            <span class="meta">Pleiss et al., 2020 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
+        <li><a href="https://arxiv.org/abs/2009.10795">Dataset Cartography: Mapping and Diagnosing Datasets with Training Dynamics</a><br>
+            <span class="meta">Swayamdipta et al., 2020 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
+    </ul>
+</main>
+</body>
+</html>

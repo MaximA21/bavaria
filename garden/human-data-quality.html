@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Thinking about High-Quality Human Data · Digital garden · Maxim Akishin</title>
+    <meta name="description" content="Label quality is a design problem. Choose and model your raters, treat disagreement as signal, then let training dynamics point at the bad labels."/>
+    <link rel="canonical" href="https://www.maxim.bayern/garden/human-data-quality"/>
+    <link rel="icon" type="image/png" href="/favicon.png"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:url" content="https://www.maxim.bayern/garden/human-data-quality"/>
+    <meta property="og:title" content="Thinking about High-Quality Human Data · Digital garden · Maxim Akishin"/>
+    <meta property="og:description" content="Label quality is a design problem. Choose and model your raters, treat disagreement as signal, then let training dynamics point at the bad labels."/>
+    <meta property="og:image" content="https://www.maxim.bayern/og.png"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <style>
+        html {
+            background: #fdfcf8;
+            font-size: clamp(1rem, 0.81rem + 0.33vw, 1.375rem);   /* grows on big screens, 16 px below 900 px */
+        }
+        body {
+            max-width: 40rem;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        a {
+            color: inherit;
+            text-underline-offset: 2px;
+        }
+        .meta {
+            color: #666;
+        }
+        li {
+            margin-bottom: 0.4em;
+        }
+        code {
+            white-space: nowrap;
+        }
+        .painting {
+            width: min(72rem, calc(100vw - 1rem));
+            margin: 1.5rem 0 0.5rem 50%;
+            transform: translateX(-50%);
+        }
+        .painting .frame {
+            aspect-ratio: 3 / 1;
+        }
+        @media (max-width: 40rem) {
+            .painting .frame {
+                aspect-ratio: 1000 / 606;
+            }
+        }
+        .painting img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .painting figcaption {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #888;
+            padding: 0 1.5%;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="/garden">← Digital garden</a></p>
+
+    <h1>Thinking about High-Quality Human Data</h1>
+
+    <p class="meta">Lilian Weng · Feb 2024 · <a href="https://lilianweng.github.io/posts/2024-02-05-human-data-quality/">Original</a><br>
+        Seedling · Planted 10 Dec 2026 · Last tended 10 Dec 2026</p>
+
+    <h2>TL;DR</h2>
+    <p>Good human labels do not come for free. They come from task design, rater selection and training, and a careful way to combine many answers. Disagreement between raters is often real information, not noise. Once a model trains on the data, its training behaviour can show which labels are probably wrong.</p>
+    <h2>Key ideas</h2>
+    <ul>
+        <li><strong>Two levers for quality:</strong> the raters (who labels, how, and how you combine answers) and the model (what training reveals about each example).</li>
+        <li><strong>Crowds can match experts</strong>, but only if you find and down-weight careless raters.</li>
+        <li><strong>Disagreement is often legitimate.</strong> On subjective tasks, two careful raters can both be right.</li>
+        <li><strong>Two annotation paradigms:</strong> <em>descriptive</em> (capture the spread of views) and <em>prescriptive</em> (enforce one rule set). Pick one on purpose, before you write the guidelines.</li>
+        <li><strong>Model individual raters</strong> instead of forcing one gold label, when the disagreement itself matters.</li>
+        <li><strong>Training dynamics find label errors:</strong> examples the model keeps forgetting or fails to fit with a margin are candidates for relabelling.</li>
+    </ul>
+    <h2>Methods to remember</h2>
+    <ul>
+        <li><strong>Cohen's kappa:</strong> agreement between two raters, corrected for chance. <code>κ = (pₒ − pₑ) / (1 − pₑ)</code>, where pₒ is the observed agreement and pₑ the agreement expected by chance.</li>
+        <li><strong>MACE</strong> (Hovy et al., 2013): learns a competence score per rater, so spammers get low weight when answers are combined.</li>
+        <li><strong>Descriptive vs prescriptive annotation</strong> (Röttger et al., 2022).</li>
+        <li><strong>Disagreement deconvolution</strong> (Gordon et al., 2021): separates real disagreement from rater error, to get honest evaluation numbers.</li>
+        <li><strong>Jury learning</strong> (Gordon et al., 2022): models each rater, then lets you choose whose views the final prediction should reflect.</li>
+        <li><strong>Influence functions</strong> (Koh &amp; Liang, 2017): estimate how one training example changes the test loss, without retraining.</li>
+        <li><strong>Data maps</strong> (Swayamdipta et al., 2020): plot each example by the model's confidence and its variability over epochs. The regions are easy, ambiguous and hard; hard examples are often mislabelled.</li>
+        <li><strong>Forgetting events</strong> (Toneva et al., 2019): count how often an example goes from correct to wrong during training.</li>
+        <li><strong>AUM, area under the margin</strong> (Pleiss et al., 2020): the margin between the assigned label's logit and the largest other logit, averaged over training. Low or negative AUM suggests a wrong label.</li>
+        <li><strong>Noisy cross-validation</strong> (Chen et al., 2019): train on one half, predict the other half, and keep only the labels the model agrees with.</li>
+    </ul>
+    <h2>Open questions</h2>
+    <ul>
+        <li>When is descriptive annotation worth the extra cost for evaluation sets?</li>
+        <li>Do AUM and data maps still work for generative models, where there is no single label?</li>
+    </ul>
+    <h2>Read next</h2>
+    <ul>
+        <li>Röttger et al., 2022: the two annotation paradigms.</li>
+        <li>Pleiss et al., 2020: AUM.</li>
+        <li>Swayamdipta et al., 2020: data maps.</li>
+    </ul>
+</main>
+</body>
+</html>
