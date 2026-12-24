@@ -17,6 +17,8 @@
 //    eyelids (clip fields eyes / eye_r / skin) cover the eye centres of the current frame for 170 ms.
 //  - Scheduler (every 4-10 s at home): weighted random action, never the same twice in a row. An action is a
 //    list of steps (clip / walk). Actions whose clips are not available are skipped.
+//  - Greeting (CFG.greet): the first action after load is fixed (the gnome waves), so a visitor who only scans the
+//    page sees him move. Its sheet loads first; if it is not there after giveUpMs, the random scheduler takes over.
 //  - Steal: he sneaks to a glyph of the link line, grabs it (the real glyph turns transparent, a floating clone
 //    replaces it), carries it home and hides it. After 15-30 s, or at once when the visitor hovers / focuses / taps the
 //    link ("caught"), he brings it back. While a letter is stolen no other action starts (blink and sleep still work).
@@ -64,6 +66,7 @@
                      bigScale: 1.7, liftPx: 100,          // the letter grows with its height above the ground (sprite px)
                      behind: { dxEm: 0.48, dyEm: -0.75, rotDeg: 14, wobbleDeg: 4, wobbleMs: 1500 } },  // hidden pose
             hover: "wave",                      // mouse enters the link line while he is idle at home
+            greet: { action: "wave", atMs: 1000, giveUpMs: 5000 },   // first action after load
             idleEveryMs: [4000, 10000],
             actions: [
                 { name: "wave", weight: 3, steps: [{ clip: "wave" }] },
@@ -202,7 +205,7 @@
     var gnomeLayer, flowerLayer, behindLayer, fxLayer, gs, shadow, zEls = [];
     var flowers = [];                      // {k, pt, sp, state, t0}
     var S = { mode: "idle", act: null, segs: null, t0: 0, last: null, nextAt: 3000, blinkAt: rr(1500, 3500),
-              blinkPlay: null, lids: [], lastActivity: 0, wakeReq: false, nextWiltAt: null, zAt: 0, jump: null, queued: null,
+              blinkPlay: null, lids: [], lastActivity: 0, wakeReq: false, nextWiltAt: null, zAt: 0, jump: null, queued: null, greet: null,
               seeds: [], trail: [], trailDirty: false, ptr: null, touch: false, leanF: -1, leanT: 0, shy: null, stolen: null, giveAt: Infinity, caught: false, debugCaught: false, noteAt: 0, whistleT0: 0 };
 
     function log(name) {
@@ -674,6 +677,7 @@
         var segs = build(a);
         if (!segs) return false;
         S.mode = "action"; S.act = a; S.segs = segs; S.t0 = clock; S.blinkPlay = null;
+        S.greet = null;                                  // any action (also a hover wave) replaces the greeting
         log(a.name);
         document.documentElement.dataset.gnomeSegs = segs.map(function (q) { return q.clip.name + ":" + Math.round(q.t0) + "-" + Math.round(q.t1); }).join(" ");
         return true;
@@ -1085,6 +1089,11 @@
             return;
         }
         if (frozen) return;
+        if (S.greet && clock >= S.nextAt) {
+            if (usable(S.greet, true) && startAction(S.greet)) { queueNext(); return; }
+            if (clock < CFG.greet.giveUpMs) return;      // the sheet is still loading
+            S.greet = null;
+        }
         if (clock >= S.nextAt) {
             var a = S.queued && usable(S.queued, true) ? S.queued : pickAction(true);   // sheets of the queued action may still be loading
             S.queued = null;
@@ -1201,7 +1210,12 @@
             window.requestAnimationFrame(tick);
         };
         if (frozen || debugAct) loadAll(run);
-        else { run(); queueNext(); }                         // only rest + blink are loaded now; sheets come one action ahead
+        else {                                               // only rest + blink are loaded now; sheets come one action ahead
+            S.greet = CFG.greet ? actByName(CFG.greet.action) : null;
+            if (S.greet) { S.nextAt = CFG.greet.atMs; prefetch(clipNames(S.greet)); }
+            run();
+            if (!S.greet) queueNext();                       // otherwise the next action is queued when the greeting starts
+        }
     }
 
     // initial load: the rest clip (+ blink); every other sheet is fetched one action ahead

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Digital garden · Maxim Akishin</title>
-    <meta name="description" content="My notes on things I read. They grow over time."/>
+    <meta name="description" content="My notes on things I read."/>
     <link rel="canonical" href="https://www.maxim.bayern/garden"/>
     <link rel="icon" type="image/png" href="/favicon.png"/>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
     <meta property="og:type" content="website"/>
     <meta property="og:url" content="https://www.maxim.bayern/garden"/>
     <meta property="og:title" content="Digital garden · Maxim Akishin"/>
-    <meta property="og:description" content="My notes on things I read. They grow over time."/>
+    <meta property="og:description" content="My notes on things I read."/>
     <meta property="og:image" content="https://www.maxim.bayern/og.png"/>
     <meta name="twitter:card" content="summary_large_image"/>
     <script defer src="/_vercel/insights/script.js"></script>
@@ -31,6 +31,11 @@
         }
         .meta {
             color: #666;
+        }
+        .original {
+            display: inline-block;
+            padding: 0.3em 0;   /* a taller target for fingers */
+            color: #2d6a2d;     /* the green of the garden link on the home page */
         }
         li {
             margin-bottom: 0.4em;
@@ -84,9 +89,13 @@
 
     <h1>Digital garden</h1>
 
-    <p>My notes on things I read. They grow over time.</p>
+    <p>My notes on things I read.</p>
 
-    <p class="meta">Seedling: new and rough · Budding: growing · Evergreen: mature</p>
+    <p>
+        <strong><a href="/garden/cohens-kappa">Cohen&#x27;s kappa</a></strong><br>
+        Concept<br>
+        How much two raters agree beyond chance: what it is, why we need it, and how it works.
+    </p>
 
     <p>
         <strong><a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></strong><br>
@@ -96,17 +105,11 @@
 
     <h2>Seeds</h2>
 
-    <p class="meta">Things I want to read but have not yet. When I read one, it gets a note above.</p>
+    <p class="meta">Things I want to read but have not yet.</p>
 
     <ul>
         <li><a href="https://huggingface.co/blog/train-to-paint-with-code">Training a coding model to paint watercolours with TRL and OpenEnv</a><br>
             <span class="meta">Sergio Paniego, 2026</span></li>
-        <li><a href="https://arxiv.org/abs/2112.07475">Two Contrasting Data Annotation Paradigms for Subjective NLP Tasks</a><br>
-            <span class="meta">Röttger et al., 2022 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
-        <li><a href="https://arxiv.org/abs/2001.10528">Identifying Mislabeled Data using the Area Under the Margin Ranking</a><br>
-            <span class="meta">Pleiss et al., 2020 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
-        <li><a href="https://arxiv.org/abs/2009.10795">Dataset Cartography: Mapping and Diagnosing Datasets with Training Dynamics</a><br>
-            <span class="meta">Swayamdipta et al., 2020 · from <a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a></span></li>
     </ul>
 </main>
 </body>

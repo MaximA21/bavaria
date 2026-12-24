@@ -1,0 +1,296 @@
+---
+title: Cohen's kappa
+tended: 2026-12-24
+takeaway: How much two raters agree beyond chance: what it is, why we need it, and how it works.
+---
+<style>
+/* JavaScript changes these numbers when the slider moves. The start values are for 0.80. */
+:root { --ink: #1c1b18; --paper: #fdfcf8; --luck: #cbc7b9; --soft: #ece9dd; --real: #2d6a2d; --grey: #55524a; --sans: Helvetica, Arial, sans-serif; --l: 68%; --r: 12%; --z: 37.5%; --g: 80%; --b: 20%; --gg: 64%; --mix: 16%; --dot: 47.917%; }
+html { color: var(--ink); }
+body { padding-bottom: 4rem; line-height: 1.45; }
+p { margin: 0; }
+h1 { font-size: 2.4rem; line-height: 1.1; margin: 1.4rem 0 0.3rem; }
+h2 { font-size: 1.3rem; margin: 2.4rem 0 0.5rem; }
+dfn { font-style: normal; font-weight: bold; color: var(--real); }
+sub { line-height: 0; }
+[data-k] { font-variant-numeric: tabular-nums; }
+.lead { font-size: 1.15rem; margin-bottom: 0.4rem; }
+.ex { color: var(--grey); margin-bottom: 1.3rem; }
+.then { margin-top: 0.5rem; }
+.note { color: var(--grey); font-size: 0.9rem; margin-top: 0.4rem; }
+.kap { font-family: var(--sans); }
+
+/* the sheet: panels with black lines between them */
+.sheet { display: grid; border: 2px solid var(--ink); gap: 2px; background: var(--ink); }
+.p { background: var(--paper); padding: 1rem 1.1rem; min-width: 0; }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.three .wide { grid-column: 1 / -1; }
+.step > * + * { margin-top: 1rem; }
+.step h2 { margin: 0; line-height: 1.2; }
+.step .note { margin-top: 0.7rem; }
+.hd { display: flex; align-items: center; gap: 0.9rem; }
+.n { font: 700 2.4rem/1 var(--sans); }
+.eq { font: 700 1.25rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.step .key + .eq { margin-top: 0.7rem; }
+.eq sub, .frac sub, .sum sub, .br sub, .chip sub { font-size: 0.7em; }
+
+/* gnomes */
+.g { display: block; overflow: visible; flex: none; }
+.g * { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ab { display: inline-flex; align-items: center; gap: 0.35rem; font: 700 1rem/1 var(--sans); justify-self: start; }
+
+/* step 1: the labels */
+.who { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: center; }
+.tiles, .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.tiles i { aspect-ratio: 1; margin: 1.5px; border: 1.5px solid var(--ink); border-radius: 2px; box-sizing: border-box; }
+.tiles i.on, .key i.on { background: var(--ink); }
+.cells { height: 2.4rem; position: relative; }
+.cells i { display: grid; place-items: center; font: 700 0.95rem/1 var(--sans); background: var(--soft); }
+.cells i.no { background: none; }
+.key i { display: inline-block; width: 0.75em; height: 0.75em; border: 1.5px solid var(--ink); border-radius: 2px; margin: 0 0.3em 0 0; vertical-align: -0.05em; }
+.key span { display: inline-block; margin-right: 1rem; white-space: nowrap; }
+
+/* bars: striped = chance, green = above chance */
+.bar { position: relative; display: flex; height: 2.4rem; min-width: 0; }
+.bar.tall { height: 3rem; }
+.bar span { box-sizing: border-box; flex: none; }
+.bar .off { flex: 0 1 auto; }
+.bar .c { display: grid; place-items: center; overflow: hidden; }
+.bar .real.c { color: var(--paper); font: 700 0.9rem/1 var(--sans); }
+.cells::after, .bar::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); pointer-events: none; }
+.real { background: var(--real); }
+.hatch { background: repeating-linear-gradient(135deg, var(--luck) 0 6px, var(--paper) 6px 10px); }
+.chip { background: var(--paper); border-radius: 1rem; padding: 0.2rem 0.55rem; font: 700 0.9rem/1 var(--sans); white-space: nowrap; }
+
+/* step 2: the square */
+.square { display: grid; grid-template-columns: minmax(0, 17rem) 1fr; gap: 1.6rem; align-items: center; }
+.area { display: grid; grid-template: "a a t" auto "b l u" auto / auto 1.7rem minmax(0, 1fr); gap: 5px; align-items: stretch; }
+.area .top { grid-area: t; height: 1.7rem; align-self: center; }
+.area .left { grid-area: l; writing-mode: vertical-rl; }
+.area .unit { grid-area: u; }
+.area .la { grid-area: a; justify-self: end; }
+.area .lb { grid-area: b; align-self: center; }
+.side { display: flex; border: 2px solid var(--ink); box-sizing: border-box; font: 700 0.8rem/1 var(--sans); }
+.side span:not([data-k]) { display: flex; align-items: center; justify-content: center; flex: none; white-space: nowrap; }
+.side .on { background: var(--ink); color: var(--paper); }
+.side span.lo:not([data-k]) { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
+.side.left > span { transform: rotate(180deg); }
+.unit { position: relative; aspect-ratio: 1; border: 2px solid var(--ink); box-sizing: border-box; }
+.unit div { position: absolute; display: grid; place-items: center; outline: 2px solid var(--ink); outline-offset: -1px; }
+.unit .gg { left: 0; top: 0; width: var(--g); height: var(--g); }
+.unit .bb { right: 0; bottom: 0; width: var(--b); height: var(--b); }
+.unit b { background: var(--paper); border-radius: 1rem; padding: 0.2rem 0.5rem; font: 700 1.05rem/1 var(--sans); }
+.unit .bb b { font-size: 0.75rem; padding: 0.15rem 0.2rem; }
+.tiny .side .lo, .tiny .bb b { visibility: hidden; }   /* the small labels do not fit into 10 % */
+.sum { font: 1.05rem/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.sum div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.15rem 0; }
+.sum .tot { border-top: 2px solid var(--ink); font-size: 1.25rem; font-weight: bold; margin-top: 0.2rem; padding-top: 0.4rem; }
+
+/* step 3: brackets and the fraction */
+.br { position: relative; height: 1.75rem; font: 700 0.9rem/1 var(--sans); }
+.br > span { position: absolute; border: 2px solid var(--ink); height: 0.4rem; box-sizing: border-box; }
+.br > b { position: absolute; white-space: nowrap; }
+.br.up > span { left: 0; width: 80%; bottom: 3px; border-bottom: 0; }
+.br.up > b { left: 0; width: 80%; text-align: center; bottom: 0.75rem; }
+.br.dn > span { left: var(--l); right: 0; top: 3px; border-top: 0; }
+.br.dn > b { right: 0; top: 0.8rem; }
+.frac { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; font: 1.05rem/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.frac > span { display: inline-grid; text-align: center; }
+.frac > span > span:first-child { border-bottom: 2px solid var(--ink); padding: 0 0.3rem 0.2rem; }
+.frac > span > span:last-child { padding: 0.2rem 0.3rem 0; }
+.frac b { font-size: 1.5rem; }
+
+/* result, slider */
+.res p { margin-bottom: 0.6rem; }
+.scale { position: relative; height: 3.9rem; }
+.scale .ax { position: absolute; left: 0; right: 0; top: 1.2rem; border-top: 2px solid var(--ink); }
+.scale span { position: absolute; top: 1.6rem; transform: translateX(-50%); font-size: 0.85rem; line-height: 1.2; text-align: center; white-space: nowrap; }
+.scale span::before { content: ""; position: absolute; left: 50%; top: -0.65rem; height: 0.5rem; border-left: 2px solid var(--ink); }
+.scale .end { left: 100%; transform: translateX(-100%); text-align: right; }
+.scale .end::before { left: auto; right: 0; }
+.dot { position: absolute; width: 1rem; height: 1rem; border-radius: 50%; background: var(--real); border: 2px solid var(--ink); transform: translate(-50%, -50%); box-sizing: border-box; }
+.scale .dot { top: 1.2rem; left: var(--dot); }
+.turn { display: none; background: #f3f1e8; }
+.js .turn { display: block; }
+.turn input { display: block; width: 100%; accent-color: var(--real); margin: 0.5rem 0 0.3rem; }
+
+/* the whys: closed, one line; open, a chain with one dot for each question */
+.qs { border-top: 2px solid var(--ink); }
+.qs > details { border-bottom: 2px solid var(--ink); padding: 0.45rem 0; }
+summary { cursor: pointer; list-style: none; color: var(--real); font-weight: bold; padding: 0.3rem 0 0.3rem 1.7rem; position: relative; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; position: absolute; left: 0; top: 0.42rem; width: 1.15rem; height: 1.15rem; border: 2px solid var(--real); border-radius: 50%; box-sizing: border-box; font: 700 0.95rem/0.95rem var(--sans); text-align: center; background: var(--paper); z-index: 1; }
+summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+details { position: relative; }
+details[open] > summary { color: var(--ink); font-size: 1.15rem; }
+details[open] > summary::before { content: "–"; background: var(--real); color: var(--paper); }
+details[open]::before { content: ""; position: absolute; left: calc(0.575rem - 1px); top: 1rem; bottom: 0.6rem; border-left: 2px solid var(--real); }
+.qs > details[open]::before { top: 1.4rem; bottom: 1.2rem; }
+.a > p, .fig, .rock { margin-left: 1.7rem; }
+.a > details { margin-top: 1rem; }
+.fig { margin-top: 1.1rem; margin-bottom: 0.4rem; }
+.fig .note { text-align: center; }
+.rock { background: var(--soft); border: 2px solid var(--ink); padding: 0.7rem 0.9rem; margin-top: 1.1rem; margin-bottom: 0.8rem; }
+button { display: none; font: inherit; color: var(--real); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.js button { display: inline; }
+
+/* pictures in the whys */
+.cause { display: block; width: 100%; max-width: 27rem; margin: 0 auto; font: 15px "Times New Roman", Times, serif; }
+.cause text { text-anchor: middle; fill: var(--ink); }
+.cause text.l { text-anchor: start; }
+.cause text.inv { fill: var(--paper); font-size: 14px; }
+.cause .bx { fill: none; stroke: var(--ink); stroke-width: 2; }
+.cause .bx.dark, .cause .ti.on { fill: var(--ink); }
+.cause .a { fill: none; stroke: var(--ink); stroke-width: 2; marker-end: url(#ar); }
+.cause .off { opacity: 0.3; }
+.cause .cr { stroke: var(--ink); stroke-width: 3.5; }
+.cause .ti { fill: none; stroke: var(--ink); stroke-width: 2; }
+.cmp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.4rem 0.7rem; align-items: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp .bar { height: 1.4rem; }
+.cmp .bar span { background: var(--ink); }
+.mos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 0.6rem; align-items: center; }
+.mos .bar span { display: grid; place-items: center; border-right: 2px solid var(--ink); font: 700 0.95rem/1 var(--sans); }
+.mos .bar span span { border: 0; }
+.mos .on { background: var(--ink); color: var(--paper); }
+.mos .hatch span { background: var(--paper); padding: 0.15rem 0.4rem; border-radius: 1rem; }
+.zoom { display: block; width: 100%; height: 2.2rem; }
+
+/* limitations, links */
+.ranges { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 1rem; align-items: center; margin: 0.9rem 0.6rem 0.8rem 0; white-space: nowrap; }
+.rg { position: relative; height: 1.7rem; background: linear-gradient(var(--luck), var(--luck)) 16.7% 0 / 2px 100% no-repeat; }
+.rg i { position: absolute; top: 50%; height: 0.5rem; margin-top: -0.25rem; background: var(--ink); }
+.rg .dot { top: 50%; left: 47.9%; }
+.tick { position: relative; height: 1.4rem; border-top: 2px solid var(--ink); }
+.tick b { position: absolute; top: 0.25rem; transform: translateX(-50%); font-size: 0.9rem; line-height: 1; }
+.pic { height: 5rem; display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-bottom: 0.5rem; }
+.stars { display: grid; gap: 0.5rem; width: 100%; }
+.stars s { display: block; height: 0.6rem; background: var(--ink); }
+.fit { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.fit > * { border: 2px solid var(--ink); padding: 0.5rem 0.8rem; }
+.fit a { color: var(--real); }
+.fit .soon { border-style: dashed; color: #666; }
+
+@media (max-width: 34rem) {
+    .p { padding: 0.8rem 0.7rem; }
+    .step h2 { font-size: 1.15rem; }
+    .n { font-size: 2rem; }
+    .cells i { font-size: 0.75rem; }
+    .square, .three { grid-template-columns: 1fr; }
+    .frac { font-size: 0.85rem; gap: 0.35rem; flex-wrap: nowrap; }
+    .frac b { font-size: 1.25rem; }
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <g id="gn-body">
+            <path d="M17 50C9 58 8 69 11 75H49C52 69 51 58 43 50" fill="#fdfcf8"/>
+            <path d="M14 76h12M34 76h12" fill="none"/>
+            <path d="M15 34C12 52 21 63 30 65C39 63 48 52 45 34Z" fill="#fdfcf8"/>
+        </g>
+        <g id="gn-face"><path d="M25 40v.1M35 40v.1" style="stroke-width:3.6"/><ellipse cx="30" cy="45" rx="3.4" ry="2.7" fill="#fdfcf8"/></g>
+        <path id="gn-hat" d="M32 3C24 12 17 23 14 34Q30 40 46 34C43 23 38 12 32 3Z"/>
+        <symbol id="ga" viewBox="0 0 60 80"><use href="#gn-body"/><use href="#gn-face"/><use href="#gn-hat" fill="#1c1b18"/></symbol>
+        <symbol id="gb" viewBox="0 0 60 80"><use href="#gn-body"/><use href="#gn-face"/><use href="#gn-hat" fill="#fdfcf8"/></symbol>
+        <symbol id="blind" viewBox="0 0 60 80"><use href="#gn-body"/><ellipse cx="30" cy="50" rx="3.4" ry="2.7" fill="#fdfcf8"/><use href="#gn-hat" transform="translate(0 9)" fill="#fdfcf8"/></symbol>
+        <symbol id="blinda" viewBox="0 0 60 80"><use href="#gn-body"/><ellipse cx="30" cy="50" rx="3.4" ry="2.7" fill="#fdfcf8"/><use href="#gn-hat" transform="translate(0 9)" fill="#1c1b18"/></symbol>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#1c1b18" stroke-width="1.8"/></marker>
+    </defs>
+</svg>
+
+    <p class="lead">Cohen's kappa (<span class="kap">κ</span>) measures <dfn>inter-rater reliability</dfn>: how much two raters agree beyond chance.</p>
+    <p class="ex">Example: raters A and B label 20 chatbot replies as "good" or "bad".</p>
+
+    <div class="sheet">
+        <section class="p"><div class="step">
+            <div class="hd"><span class="n">1</span><h2>Count the observed agreement.</h2></div>
+            <div class="who"><span class="ab">A<svg class="g" width="30" height="40" aria-hidden="true"><use href="#ga"/></svg></span><div class="tiles" data-a><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="ab">B<svg class="g" width="30" height="40" aria-hidden="true"><use href="#gb"/></svg></span><div class="tiles" data-b><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i></div><span></span><div class="cells" data-same role="img" aria-label="16 of 20 labels are the same, 4 are different"><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i>=</i><i class="no">×</i><i class="no">×</i><i class="no">×</i><i class="no">×</i></div></div>
+            <p class="note key"><span><i class="on"></i>"good"</span><span><i></i>"bad"</span><span><b>=</b> same</span><span><b>×</b> different</span></p>
+            <p class="eq">p<sub>o</sub> = 16 / 20 = 0.80</p>
+        </div></section>
+
+        <section class="p"><div class="step">
+            <div class="hd"><span class="n">2</span><h2>Calculate the agreement expected by chance.</h2></div>
+            <p>Each rater has a <dfn>marginal distribution</dfn>: how often they use each label. Here, both use "good" with probability <span data-k="p">0.80</span>. If they drew their labels at random from this distribution, how often would they still agree?</p>
+            <div class="square"><div class="area">
+    <div class="side top"><span class="on" style="width:var(--g)">"good"&nbsp;<span data-k="p">0.80</span></span><span class="lo"><span data-k="q">0.20</span></span></div>
+    <div class="side left"><span class="on" style="height:var(--g)">"good"&nbsp;<span data-k="p">0.80</span></span><span class="lo"><span data-k="q">0.20</span></span></div>
+    <div class="unit" role="img" aria-label="A square. Its sides are the marginal distributions of A and B. The two marked areas are the agreement by chance."><div class="gg hatch"><b><span data-k="gp">0.64</span></b></div><div class="bb hatch"><b><span data-k="bp">0.04</span></b></div></div>
+    <span class="la"><span class="ab">A<svg class="g" width="26" height="34" aria-hidden="true"><use href="#blinda"/></svg></span></span><span class="lb"><span class="ab">B<svg class="g" width="26" height="34" aria-hidden="true"><use href="#blind"/></svg></span></span>
+</div><div class="sum"><div><span>both "good"</span><span><span data-k="p">0.80</span> × <span data-k="p">0.80</span> = <span data-k="gp">0.64</span></span></div><div><span>both "bad"</span><span><span data-k="q">0.20</span> × <span data-k="q">0.20</span> = <span data-k="bp">0.04</span></span></div><div class="tot"><span>p<sub>e</sub></span><span><span data-k="pe">0.68</span></span></div><p class="note">Striped: the same label.</p></div></div>
+        </div></section>
+
+        <section class="p"><div class="step">
+            <div class="hd"><span class="n">3</span><h2>Normalise the agreement above chance.</h2></div>
+            <p>Divide what the raters achieved above chance by the maximum above chance.</p>
+            <div><div class="br up"><b>observed p<sub>o</sub> = 0.80</b><span></span></div><div class="bar"><span class="hatch c" style="width:var(--l)"><span class="chip">chance p<sub>e</sub> = <span data-k="pe">0.68</span></span></span><span class="real c" style="width:var(--r)"><span data-k="rd">0.12</span></span></div><div class="br dn"><span></span><b>maximum above chance: <span data-k="rm">0.32</span></b></div></div>
+            <div class="frac"><b>κ</b>=<span><span>p<sub>o</sub> − p<sub>e</sub></span><span>1 − p<sub>e</sub></span></span>=<span><span>0.80 − <span data-k="pe">0.68</span></span><span>1 − <span data-k="pe">0.68</span></span></span>=<span><span><span data-k="rd">0.12</span></span><span><span data-k="rm">0.32</span></span></span>=<b><span data-k="kappa">0.38</span></b></div>
+        </div></section>
+
+        <section class="p res">
+            <p>1 is perfect agreement. 0 is chance level. Below 0 is worse than chance. A common threshold is 0.6, but it is a convention and not a law.</p>
+            <div class="scale" role="img" aria-label="Scale for kappa: 0 is chance level, 0.6 is a common threshold, 1 is perfect agreement"><div class="ax"></div><span style="left:16.667%"><b>0</b><br>chance level</span><span style="left:66.667%"><b>0.6</b><br>threshold</span><span class="end"><b>1</b><br>perfect</span><div class="dot"></div></div>
+        </section>
+
+        <div class="p turn">
+            <label for="yes"><b>Try it:</b> both raters use "good" with probability <b><span data-k="p">0.80</span></b> → <b style="white-space:nowrap"><span class="kap">κ</span> = <span data-k="kappa">0.38</span></b></label>
+            <input id="yes" type="range" min="10" max="18" step="2" value="16">
+            <p class="note">The observed agreement stays at 0.80. Only the expected agreement changes.</p>
+        </div>
+    </div>
+
+    <h2>Why we need it</h2>
+    <p><b>We cannot trust an evaluation if we cannot trust the labels behind it.</b></p>
+    <p class="then">We train and evaluate models on human ratings. Many of these tasks are subjective. There is no <dfn>ground truth</dfn>, no objectively correct label, so we cannot measure if a rating is correct.</p>
+    <p class="then">So we approximate label quality with a <dfn>proxy</dfn>, a measurable stand-in: the agreement between independent raters, corrected for chance.</p>
+    <p class="then">A high kappa shows that the labels are consistent, not that they are correct. A low kappa is a warning: the task, the guidelines or the raters can be the problem.</p>
+
+    <h2>Why it works like this</h2>
+    <div class="qs">
+        <details><summary>Why do we need two raters?</summary>
+            <div class="a"><p>With one rater, we cannot separate signal from bias. The label "good" can come from the reply (signal), or from a rater who is generous with every reply (<dfn>rater bias</dfn>). If a second, independent rater gives the same label, the reply is the more likely cause.</p>
+                <div class="fig"><svg class="cause" viewBox="0 0 400 190" role="img" aria-label="The reply causes the label of both raters"><g><rect class="bx" x="8" y="76" width="74" height="38" rx="3"/><text x="45" y="100">the reply</text></g><path class="a" d="M88 90L172 48"/><path class="a" d="M88 100L172 140"/><svg class="g" x="180" y="6" width="54" height="72"><use href="#ga"/></svg><svg class="g" x="180" y="104" width="54" height="72"><use href="#gb"/></svg><path class="a" d="M242 48L286 48"/><rect class="ti on" x="294" y="40" width="16" height="16" rx="2"/><text class="l" x="318" y="53">good</text><path class="a" d="M242 146L286 146"/><rect class="ti on" x="294" y="138" width="16" height="16" rx="2"/><text class="l" x="318" y="151">good</text></svg></div>
+                <details><summary>Why must they label independently?</summary>
+                    <div class="a"><p>To avoid bias. If B sees the label of A, B tends to follow it. This is called <dfn>anchoring bias</dfn>. Then we measure the influence of A on B, and not the quality of the reply.</p>
+                        <div class="fig"><svg class="cause" viewBox="0 0 400 190" role="img" aria-label="The label of A must not influence the label of B"><g><rect class="bx" x="8" y="76" width="74" height="38" rx="3"/><text x="45" y="100">the reply</text></g><path class="a" d="M88 90L172 48"/><path class="a" d="M88 100L172 140"/><svg class="g" x="180" y="6" width="54" height="72"><use href="#ga"/></svg><svg class="g" x="180" y="104" width="54" height="72"><use href="#gb"/></svg><path class="a" d="M302 62L302 132"/><path class="cr" d="M294 87l16 16M310 87l-16 16"/><text class="l" x="320" y="100">no influence</text><path class="a" d="M242 48L286 48"/><rect class="ti on" x="294" y="40" width="16" height="16" rx="2"/><text class="l" x="318" y="53">good</text><path class="a" d="M242 146L286 146"/><rect class="ti on" x="294" y="138" width="16" height="16" rx="2"/><text class="l" x="318" y="151">good</text></svg></div>
+                        <details><summary>Does independent labelling remove all bias?</summary>
+                            <div class="a"><p>No. Raters with the same training or the same poor guidelines can share a <dfn>systematic bias</dfn>: they make the same errors. Then kappa goes up, but the labels do not get better. So kappa measures <dfn>reliability</dfn> (are the labels consistent?) and not <dfn>validity</dfn> (are they correct?).</p>
+                                <div class="fig"><svg class="cause" viewBox="0 0 400 190" role="img" aria-label="A shared bias can also cause the same label"><g class="off"><rect class="bx" x="8" y="24" width="74" height="38" rx="3"/><text x="45" y="48">the reply</text></g><path class="a off" d="M88 38L172 48"/><path class="a off" d="M88 48L172 140"/><rect class="bx dark" x="8" y="122" width="100" height="44" rx="3"/><text class="inv" x="58" y="141">same training,</text><text class="inv" x="58" y="157">same bias</text><path class="a" d="M114 136L172 58"/><path class="a" d="M114 146L172 142"/><svg class="g" x="180" y="6" width="54" height="72"><use href="#ga"/></svg><svg class="g" x="180" y="104" width="54" height="72"><use href="#gb"/></svg><path class="a" d="M242 48L286 48"/><rect class="ti on" x="294" y="40" width="16" height="16" rx="2"/><text class="l" x="318" y="53">good</text><path class="a" d="M242 146L286 146"/><rect class="ti on" x="294" y="138" width="16" height="16" rx="2"/><text class="l" x="318" y="151">good</text></svg></div>
+                                <div class="rock"><b>We stop here: this is an assumption.</b> Kappa assumes that the raters are independent, but it cannot test this. We must control it in the study design.</div></div>
+                    </details></div>
+            </details></div>
+        </details>
+        <details><summary>What does "by chance" mean?</summary>
+            <div class="a"><p>Chance is a <dfn>null model</dfn>: a model without any signal. It ignores the reply and draws each label at random from the marginal distribution of the rater. All agreement in this model is chance agreement.</p>
+                <div class="fig"><svg class="cause" viewBox="0 0 400 190" role="img" aria-label="In the null model, the reply has no effect on the labels"><g class="off"><rect class="bx" x="8" y="76" width="74" height="38" rx="3"/><text x="45" y="100">the reply</text></g><path class="a off" d="M88 90L172 48"/><path class="a off" d="M88 100L172 140"/><path class="cr" d="M122 61l16 16M138 61l-16 16"/><path class="cr" d="M122 112l16 16M138 112l-16 16"/><svg class="g" x="180" y="6" width="54" height="72"><use href="#blinda"/></svg><svg class="g" x="180" y="104" width="54" height="72"><use href="#blind"/></svg><path class="a" d="M242 48L286 48"/><rect class="ti on" x="294" y="32" width="13" height="13" rx="2"/><rect class="ti on" x="311" y="32" width="13" height="13" rx="2"/><rect class="ti on" x="328" y="32" width="13" height="13" rx="2"/><rect class="ti on" x="345" y="32" width="13" height="13" rx="2"/><rect class="ti on" x="362" y="32" width="13" height="13" rx="2"/><rect class="ti on" x="294" y="49" width="13" height="13" rx="2"/><rect class="ti on" x="311" y="49" width="13" height="13" rx="2"/><rect class="ti on" x="328" y="49" width="13" height="13" rx="2"/><rect class="ti" x="345" y="49" width="13" height="13" rx="2"/><rect class="ti" x="362" y="49" width="13" height="13" rx="2"/><path class="a" d="M242 146L286 146"/><rect class="ti on" x="294" y="130" width="13" height="13" rx="2"/><rect class="ti on" x="311" y="130" width="13" height="13" rx="2"/><rect class="ti on" x="328" y="130" width="13" height="13" rx="2"/><rect class="ti on" x="345" y="130" width="13" height="13" rx="2"/><rect class="ti on" x="362" y="130" width="13" height="13" rx="2"/><rect class="ti on" x="294" y="147" width="13" height="13" rx="2"/><rect class="ti on" x="311" y="147" width="13" height="13" rx="2"/><rect class="ti on" x="328" y="147" width="13" height="13" rx="2"/><rect class="ti" x="345" y="147" width="13" height="13" rx="2"/><rect class="ti" x="362" y="147" width="13" height="13" rx="2"/></svg></div>
+                <details><summary>Why is chance not simply 50/50?</summary>
+                    <div class="a"><p>Because raters do not flip a coin. Each rater has a habit: here, both use "good" with probability <span data-k="p">0.80</span>. So the null model must have the same habit. The marginal distribution is this habit in numbers. If we used 50/50 for two raters with the same strong habit, the chance agreement would be too low and kappa too high.</p>
+                        <div class="fig"><div class="cmp"><span>coin flip</span><div class="bar"><span style="width:50%"></span></div><b>0.50</b><span>our raters</span><div class="bar"><span style="width:var(--g)"></span></div><b><span data-k="p">0.80</span></b></div><p class="note">Black: how often the label is "good".</p></div>
+                        <div class="rock"><b>We stop here: this is a modelling choice.</b> Cohen (1960) uses the marginal distribution of each rater. Scott's pi (1955) uses one pooled distribution for both.</div></div>
+            </details></div>
+        </details>
+        <details><summary>Why do we multiply the probabilities?</summary>
+            <div class="a"><p>In the null model, the raters are <dfn>statistically independent</dfn>: the label of A gives no information about the label of B. Then the <dfn>joint probability</dfn> is the product of both probabilities. In numbers: A says "good" to <span data-k="yes">80</span> of 100 replies, and B says "good" to <span data-k="yes">80</span>&nbsp;% <em>of these <span data-k="yes">80</span></em>. That is <span data-k="gg">64</span>.</p>
+                <div class="fig"><div class="mos"><small>A</small><div class="bar"><span class="on" style="width:var(--g)"><span data-k="yes">80</span></span><span class="off"></span></div>
+                        <small>B</small><div class="bar"><span class="hatch" style="width:var(--gg)"><span data-k="gg">64</span></span><span class="off" style="width:var(--mix)"></span><span class="off" style="width:var(--mix)"></span><span class="hatch" style="flex:1"></span></div></div><p class="note">Top: rater A. Below: rater B, for the same replies. Striped: the same label.</p></div>
+                <div class="rock"><b>We stop here: this is the definition of independence.</b> P(A and B) = P(A) × P(B).</div></div>
+        </details>
+        <details><summary>Why do we subtract the expected agreement?</summary>
+            <div class="a"><p>The observed agreement has two parts: agreement by chance and agreement above chance. Only the second part carries information about the replies. This step is called <dfn>chance correction</dfn>.</p>
+                <details><summary>Why do we divide by 1 − p<sub>e</sub>?</summary>
+                    <div class="a"><p>Because the maximum is different for each task. Here, chance already explains <span data-k="pe">0.68</span>, so at most <span data-k="rm">0.32</span> is possible above chance. We divide by this maximum and get a fixed scale. This is called <dfn>normalisation</dfn>.</p>
+                        <div class="fig"><div class="bar"><span class="hatch" style="width:var(--l)"></span><span class="real" style="width:var(--r)"></span></div><svg class="zoom" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><polygon data-zoom fill="#ece9dd" points="68,0 100,0 100,20 0,20"/></svg><div class="bar tall"><span class="real" style="width:var(--z)"></span></div></div>
+                        <div class="rock"><b>We stop here: this is a convention.</b> 0 is chance level and 1 is perfect agreement.</div></div>
+            </details></div>
+    </details></div>
+    <p class="note"><button type="button" id="all" aria-pressed="false">Open every why</button></p>
+
+    <h2>Limitations</h2>
+    <div class="sheet three">
+        <div class="p wide"><p>Small samples: kappa is only an <dfn>estimate</dfn>. With 20 replies, the true kappa can be anywhere from about −0.1 to 0.9. With 200 replies and the same agreement, the range is about 0.2 to 0.5.</p><div class="ranges" role="img" aria-label="Confidence interval of kappa. 20 replies: about -0.1 to 0.9. 200 replies: about 0.2 to 0.5."><span>20 replies</span><div class="rg"><i style="left:6.7%;width:82.5%"></i><span class="dot"></span></div><span>200 replies</span><div class="rg"><i style="left:35.0%;width:25.8%"></i><span class="dot"></span></div><span></span><div class="tick"><b style="left:16.7%">0</b><b style="left:66.7%">0.6</b><b style="left:100%">1</b></div></div><p class="note">The line is the 95 % <dfn>confidence interval</dfn>: the range of plausible values for the true kappa. The dot is our result, 0.38. We always report the sample size with kappa.</p></div>
+        <div class="p"><div class="pic"><svg class="g" width="36" height="48" aria-hidden="true"><use href="#ga"/></svg><svg class="g" width="36" height="48" aria-hidden="true"><use href="#gb"/></svg><svg class="g" width="36" height="48" aria-hidden="true"><use href="#ga"/></svg></div><p>More than two raters: use Fleiss' kappa or Krippendorff's alpha.</p></div>
+        <div class="p"><div class="pic"><div class="stars"><div>★4 and ★5<s style="width:6.25%"></s></div><div>★1 and ★5<s style="width:100%"></s></div></div></div><p><dfn>Ordinal</dfn> labels (they have an order, such as stars): use weighted kappa. It penalises large differences more.</p></div>
+        <div class="p"><div class="pic"><div class="stars"><div>"good"<s style="width:90%"></s></div><div>"bad"<s style="width:10%"></s></div></div></div><p><dfn>Class imbalance</dfn>: if one label dominates, kappa can be low despite high agreement. This is the "kappa paradox".</p></div>
+    </div>
+
+    <h2>Fits together with</h2>
+    <div class="fit"><a href="/garden/human-data-quality">Thinking about High-Quality Human Data</a><span class="soon">Scott's pi</span><span class="soon">Jury learning</span></div>

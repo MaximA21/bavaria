@@ -24,7 +24,7 @@ Good human labels do not come for free. They come from task design, rater select
 
 ## Methods to remember
 
-- **Cohen's kappa:** agreement between two raters, corrected for chance. `κ = (pₒ − pₑ) / (1 − pₑ)`, where pₒ is the observed agreement and pₑ the agreement expected by chance.
+- **[[cohens-kappa]]:** agreement between two raters, corrected for chance. `κ = (pₒ − pₑ) / (1 − pₑ)`, where pₒ is the observed agreement and pₑ the agreement expected by chance.
 - **MACE** (Hovy et al., 2013): learns a competence score per rater, so spammers get low weight when answers are combined.
 - **Descriptive vs prescriptive annotation** (Röttger et al., 2022).
 - **Disagreement deconvolution** (Gordon et al., 2021): separates real disagreement from rater error, to get honest evaluation numbers.
@@ -39,9 +39,3 @@ Good human labels do not come for free. They come from task design, rater select
 
 - When is descriptive annotation worth the extra cost for evaluation sets?
 - Do AUM and data maps still work for generative models, where there is no single label?
-
-## Read next
-
-- Röttger et al., 2022: the two annotation paradigms.
-- Pleiss et al., 2020: AUM.
-- Swayamdipta et al., 2020: data maps.
